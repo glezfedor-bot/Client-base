@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Таблица бизнесов</title>
+<meta name="claude:search" content="Простая таблица для записи клиентов: пять столбцов — Бизнес, Сайт, Номер, Итог, Доход. Строки можно закреплять сверху, ставить цветной статус, искать по таблице и звонить по номеру одним нажатием. Можно добавлять и удалять строки, всё сохраняется в браузере. Удобно с телефона: на узком экране каждая строка превращается в карточку. Похоже на CRM-таблицу или список обзвона.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--text:#1c1c1a;--muted:#77776f;--line:#e0e0da;--accent:#2f6fed;--danger:#d64545;--ok:#1f9d55;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#201f1d;--text:#efeee9;--muted:#9a998f;--line:#34332f;--accent:#6c9bff;--danger:#ff7a7a;--ok:#4cc784}}
+:root[data-theme="dark"]{--bg:#141413;--card:#201f1d;--text:#efeee9;--muted:#9a998f;--line:#34332f;--accent:#6c9bff;--danger:#ff7a7a;--ok:#4cc784}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px 14px 90px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font-size:22px;margin:0}
+.count{color:var(--muted);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+.add{background:var(--accent);color:#fff;padding:12px 18px;font-weight:600}
+.fab{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:952px;margin:0 auto;padding:15px;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+input,textarea{width:100%;font:inherit;color:var(--text);background:transparent;border:1px solid transparent;border-radius:8px;padding:9px 10px;resize:none;overflow:hidden}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);background:var(--bg)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{text-align:left;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.num{width:36px;color:var(--muted);text-align:center;font-size:14px;padding-top:14px}
+.del{background:transparent;color:var(--muted);padding:8px 10px;font-size:20px}
+.del.sure{background:var(--danger);color:#fff;font-size:14px;font-weight:600}
+.pin{background:transparent;color:var(--muted);padding:8px 10px;font-size:20px;filter:grayscale(1);opacity:.45}
+.pin.on{filter:none;opacity:1}
+tr.pinned td{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.search{margin-bottom:12px}
+.search input{background:var(--card);border:1px solid var(--line);padding:12px 14px;font-size:17px;border-radius:12px}
+.search input:focus{border-color:var(--accent)}
+.fw{display:flex;align-items:center;gap:4px}
+.fw input{flex:1;min-width:0}
+.lnk{flex:none;text-decoration:none;font-size:20px;line-height:1;padding:9px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.lnk[hidden]{display:none}
+.st{white-space:nowrap;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:9px 12px;font-size:15px}
+.st[data-s="1"]{background:color-mix(in srgb,#2f6fed 22%,var(--card))}
+.st[data-s="2"]{background:color-mix(in srgb,#e6b422 28%,var(--card))}
+.st[data-s="3"]{background:color-mix(in srgb,#1f9d55 26%,var(--card))}
+.st[data-s="4"]{background:color-mix(in srgb,#d64545 26%,var(--card))}
+.empty{padding:30px 16px;text-align:center;color:var(--muted)}
+@media (max-width:640px){
+ table,tbody,tr,td{display:block;width:100%}
+ table{background:transparent;border:0;border-radius:0}
+ thead{display:none}
+ tr{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;padding:6px 6px 4px;position:relative}
+ td{border:0;padding:2px 4px}
+ td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:6px 10px 0}
+ td.num{display:none}
+ td.act{text-align:right}
+ tr.pinned{background:color-mix(in srgb,var(--accent) 9%,var(--card));border-color:var(--accent)}
+ tr.pinned td{background:transparent}
+ input,textarea{border-color:var(--line);margin-top:3px;font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <div><h1>Бизнесы</h1><div class="count" id="count"></div></div>
+  <button class="add" id="addTop">+ Строка</button>
+ </header>
+ <div class="search"><input id="q" type="search" placeholder="🔍 Поиск по таблице" autocomplete="off" enterkeyhint="search"></div>
+ <table>
+  <thead><tr><th></th><th>Статус</th><th>Бизнес</th><th>Сайт</th><th>Номер</th><th>Итог</th><th>Доход</th><th></th></tr></thead>
+  <tbody id="body"></tbody>
+ </table>
+ <div class="empty" id="empty" hidden>Пока пусто. Нажми «+ Строка».</div>
+</div>
+<button class="add fab" id="addBottom">+ Добавить строку</button>
+<script>
+var KEY="biznes-table-v1",rows=[],armed=null,q="",ST=["⚪ Без статуса","🔵 Новый","🟡 Звонил","🟢 Договорились","🔴 Отказ"];
+function load(){try{var s=localStorage.getItem(KEY);if(s)rows=JSON.parse(s)||[]}catch(e){rows=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+function grow(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+function field(r,k,label,tag,attrs){
+ var td=document.createElement("td");td.setAttribute("data-l",label);
+ var el=document.createElement(tag),lk=null,setLink=function(){};
+ if(tag==="input"){el.type=attrs.type||"text"}
+ if(attrs.mode)el.inputMode=attrs.mode;
+ if(tag==="textarea")el.rows=1;
+ el.autocomplete="off";el.autocapitalize=attrs.cap||"sentences";el.spellcheck=false;
+ el.value=r[k]||"";
+ el.addEventListener("input",function(){r[k]=el.value;save();if(tag==="textarea")grow(el);if(lk)setLink()});
+ if(k==="phone"||k==="site"){
+  var w=document.createElement("div");w.className="fw";w.appendChild(el);
+  lk=document.createElement("a");lk.className="lnk";lk.target="_blank";lk.rel="noopener";
+  lk.textContent=k==="phone"?"📞":"🔗";
+  lk.setAttribute("aria-label",k==="phone"?"Позвонить":"Открыть сайт");
+  setLink=function(){
+   var v=(r[k]||"").trim();
+   if(!v){lk.hidden=true;return}
+   if(k==="phone"){var dg=v.replace(/[^\d+]/g,"");lk.hidden=dg.length<5;lk.href="tel:"+dg}
+   else{lk.hidden=false;lk.href=/^[a-z][a-z0-9+.-]*:\/\//i.test(v)?v:"https://"+v}
+  };
+  w.appendChild(lk);setLink();td.appendChild(w);return td;
+ }
+ td.appendChild(el);return td;
+}
+function render(){
+ var b=document.getElementById("body");b.innerHTML="";
+ var ql=q.trim().toLowerCase(),qd=ql.replace(/\D/g,"");
+ var list=rows.filter(function(x){
+  if(!ql)return true;
+  var h=[x.biz,x.site,x.phone,x.res,x.inc].join(" ").toLowerCase();
+  return h.indexOf(ql)>=0||(qd.length>1&&(x.phone||"").replace(/\D/g,"").indexOf(qd)>=0);
+ });
+ var view=list.filter(function(x){return x.pin}).concat(list.filter(function(x){return !x.pin}));
+ view.forEach(function(r,i){
+  var tr=document.createElement("tr");
+  if(r.pin)tr.className="pinned";
+  var n=document.createElement("td");n.className="num";n.textContent=i+1;tr.appendChild(n);
+  var s=document.createElement("td");s.setAttribute("data-l","Статус");
+  var sb=document.createElement("button");sb.className="st";sb.setAttribute("data-s",r.st||0);sb.textContent=ST[r.st||0];
+  sb.onclick=function(){r.st=((r.st||0)+1)%ST.length;save();sb.setAttribute("data-s",r.st);sb.textContent=ST[r.st]};
+  s.appendChild(sb);tr.appendChild(s);
+  tr.appendChild(field(r,"biz","Бизнес","input",{}));
+  tr.appendChild(field(r,"site","Сайт","input",{type:"text",mode:"url",cap:"none"}));
+  tr.appendChild(field(r,"phone","Номер","input",{type:"tel",mode:"tel",cap:"none"}));
+  tr.appendChild(field(r,"res","Итог","textarea",{}));
+  tr.appendChild(field(r,"inc","Доход","input",{}));
+  var a=document.createElement("td");a.className="act";
+  var d=document.createElement("button");d.className="del";d.textContent="🗑";
+  if(armed===r.id){d.className="del sure";d.textContent="Удалить?"}
+  d.onclick=function(){
+   if(armed===r.id){rows.splice(rows.indexOf(r),1);armed=null;save();render()}
+   else{armed=r.id;render();setTimeout(function(){if(armed===r.id){armed=null;render()}},3000)}
+  };
+  var p=document.createElement("button");p.className="pin"+(r.pin?" on":"");p.textContent="📌";
+  p.setAttribute("aria-label","Закрепить");
+  p.onclick=function(){r.pin=!r.pin;save();render()};
+  a.appendChild(p);a.appendChild(d);tr.appendChild(a);b.appendChild(tr);
+ });
+ document.querySelectorAll("textarea").forEach(grow);
+ var em=document.getElementById("empty");
+ em.hidden=view.length>0;
+ em.textContent=rows.length?"Ничего не найдено.":"Пока пусто. Нажми «+ Строка».";
+ document.getElementById("count").textContent=ql?"Найдено: "+view.length+" из "+rows.length:"Записей: "+rows.length;
+}
+function add(){
+ if(q){q="";document.getElementById("q").value=""}
+ rows.push({id:Date.now()+Math.random(),biz:"",site:"",phone:"",res:""});save();render();
+ var inputs=document.querySelectorAll("#body tr:last-child input");
+ if(inputs[0]){inputs[0].focus();inputs[0].scrollIntoView({block:"center"})}
+}
+document.getElementById("addTop").onclick=add;
+document.getElementById("q").addEventListener("input",function(e){q=e.target.value;render()});
+document.getElementById("addBottom").onclick=add;
+load();if(!rows.length)rows.push({id:Date.now(),biz:"",site:"",phone:"",res:""});
+render();
+</script>
+</body>
+</html>
